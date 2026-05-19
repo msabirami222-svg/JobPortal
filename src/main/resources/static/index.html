@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Job Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        h1 {
+            margin-bottom: 0.5rem;
+            color: #667eea;
+        }
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .form-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        .form-box h2 {
+            margin-bottom: 1.5rem;
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .message {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .navigation {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .nav-links a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            background-color: #f8f9fa;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .nav-links a:hover {
+            background-color: #667eea;
+            color: white;
+        }
+        #userInfo {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .job-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
+            transition: transform 0.2s;
+        }
+        .job-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        .job-card h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        .job-card p {
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        .job-card button {
+            width: auto;
+            margin-right: 0.5rem;
+            padding: 0.5rem 1rem;
+        }
+        .logout-btn {
+            background: #dc3545;
+            margin-top: 1rem;
+            width: auto;
+        }
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🚀 Smart Job Portal</h1>
+        <p>Find your dream job or hire the best talent</p>
+    </header>
+
+    <!-- Authentication Section -->
+    <div id="authSection">
+        <div class="auth-container">
+            <!-- Register Form -->
+            <div class="form-box">
+                <h2>📝 Register</h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="registerName">Full Name</label>
+                        <input type="text" id="registerName" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email Address</label>
+                        <input type="email" id="registerEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Password (min 6 characters)</label>
+                        <input type="password" id="registerPassword" placeholder="Enter password" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerRole">I am a</label>
+                        <select id="registerRole" required>
+                            <option value="CANDIDATE">Job Seeker (Candidate)</option>
+                            <option value="RECRUITER">Employer (Recruiter)</option>
+                        </select>
+                    </div>
+                    <button type="submit">Create Account</button>
+                    <div id="registerMessage" class="message hidden"></div>
+                </form>
+            </div>
+
+            <!-- Login Form -->
+            <div class="form-box">
+                <h2>🔐 Login</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit">Login</button>
+                    <div id="loginMessage" class="message hidden"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Section (Hidden initially) -->
+    <div id="dashboardSection" class="hidden">
+        <div class="navigation">
+            <div class="nav-links" id="navLinks"></div>
+            <div id="userInfo"></div>
+            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+        </div>
+
+        <!-- Content Area -->
+        <div id="contentArea" style="margin-top: 2rem;"></div>
+    </div>
+</div>
+
+<script>
+    let currentUser = null;
+    let token = null;
+
+    // API Base URL - make sure this matches your backend
+    const API_BASE = 'http://localhost:8080/api';
+
+    // Helper function to show messages
+    function showMessage(elementId, message, isSuccess) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            element.textContent = message;
+            element.className = `message ${isSuccess ? 'success' : 'error'}`;
+            element.classList.remove('hidden');
+            setTimeout(() => element.classList.add('hidden'), 5000);
+        }
+    }
+
+    // Show loading state
+    function showLoading(containerId) {
+        document.getElementById(containerId).innerHTML = '<div class="loading">Loading...</div>';
+    }
+
+    // Register
+    document.getElementById('registerForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const userData = {
+            name: document.getElementById('registerName').value,
+            email: document.getElementById('registerEmail').value,
+            password: document.getElementById('registerPassword').value,
+            role: document.getElementById('registerRole').value
+        };
+
+        try {
+            console.log('Registering with:', userData);
+            const response = await fetch(`${API_BASE}/auth/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(userData)
+            });
+
+            const data = await response.json();
+            console.log('Register response:', data);
+
+            if (response.ok) {
+                showMessage('registerMessage', '✅ Registration successful! You can now login.', true);
+                document.getElementById('registerForm').reset();
+            } else {
+                showMessage('registerMessage', '❌ ' + (data.error || data.message || 'Registration failed'), false);
+            }
+        } catch (error) {
+            console.error('Register error:', error);
+            showMessage('registerMessage', '❌ Error connecting to server. Is the backend running?', false);
+        }
+    });
+
+    // Login
+    document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const credentials = {
+            email: document.getElementById('loginEmail').value,
+            password: document.getElementById('loginPassword').value
+        };
+
+        try {
+            console.log('Logging in with:', credentials.email);
+            const response = await fetch(`${API_BASE}/auth/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(credentials)
+            });
+
+            const data = await response.json();
+            console.log('Login response:', data);
+
+            if (response.ok) {
+                token = data.token;
+                currentUser = data;
+
+                // Store in session
+                sessionStorage.setItem('token', token);
+                sessionStorage.setItem('user', JSON.stringify(currentUser));
+
+                // Update UI
+                document.getElementById('authSection').classList.add('hidden');
+                document.getElementById('dashboardSection').classList.remove('hidden');
+
+                // Show user info
+                document.getElementById('userInfo').innerHTML = `
+                    <strong>Welcome, ${currentUser.name}!</strong><br>
+                    Role: ${currentUser.role.replace('ROLE_', '')}<br>
+                    Email: ${currentUser.email}
+                `;
+
+                // Setup navigation
+                setupNavigation();
+                showMessage('loginMessage', '✅ Login successful!', true);
+            } else {
+                showMessage('loginMessage', '❌ ' + (data.error || data.message || 'Invalid credentials'), false);
+            }
+        } catch (error) {
+            console.error('Login error:', error);
+            showMessage('loginMessage', '❌ Error connecting to server. Is the backend running?', false);
+        }
+    });
+
+    // Setup navigation based on user role
+    function setupNavigation() {
+        const navLinks = document.getElementById('navLinks');
+        const role = currentUser.role.replace('ROLE_', '');
+
+        let links = '';
+
+        if (role === 'RECRUITER') {
+            links = `
+                <a href="#" onclick="showCreateJobForm()">📝 Post New Job</a>
+                <a href="#" onclick="loadMyJobs()">📋 My Posted Jobs</a>
+                <a href="#" onclick="loadAllJobs()">🔍 Browse All Jobs</a>
+            `;
+        } else {
+            links = `
+                <a href="#" onclick="loadAllJobs()">🔍 Browse Jobs</a>
+                <a href="#" onclick="loadMyApplications()">📄 My Applications</a>
+                <a href="#" onclick="loadSavedJobs()">⭐ Saved Jobs</a>
+            `;
+        }
+
+        navLinks.innerHTML = links;
+
+        // Load initial content based on role
+        if (role === 'RECRUITER') {
+            loadMyJobs();
+        } else {
+            loadAllJobs();
+        }
+    }
+
+    // Logout
+    function logout() {
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('user');
+        token = null;
+        currentUser = null;
+
+        document.getElementById('authSection').classList.remove('hidden');
+        document.getElementById('dashboardSection').classList.add('hidden');
+        document.getElementById('loginForm')?.reset();
+        document.getElementById('registerForm')?.reset();
+        document.getElementById('contentArea').innerHTML = '';
+    }
+
+    // Load all jobs
+    async function loadAllJobs() {
+        showLoading('contentArea');
+        try {
+            const response = await fetch(`${API_BASE}/jobs`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            const jobs = await response.json();
+            console.log('Jobs loaded:', jobs);
+
+            let html = '<h2>📌 Available Jobs</h2>';
+            if (jobs.length === 0) {
+                html += '<p style="color: white; text-align: center;">No jobs available at the moment.</p>';
+            } else {
+                html += '<div style="display: grid; gap: 1rem;">';
+                jobs.forEach(job => {
+                    html += `
+                        <div class="job-card">
+                            <h3>${job.title}</h3>
+                            <p><strong>📍 Location:</strong> ${job.location || 'Not specified'}</p>
+                            <p><strong>💰 Salary:</strong> $${job.salary || 'Not specified'}</p>
+                            <p><strong>📝 Description:</strong> ${job.description || 'No description'}</p>
+                            <p><small>👤 Posted by: ${job.recruiterName}</small></p>
+                            ${currentUser.role === 'ROLE_CANDIDATE' ?
+                                `<button onclick="showApplyForm(${job.id})">📤 Apply Now</button>
+                                 <button onclick="saveJob(${job.id})" style="background: #28a745;">⭐ Save Job</button>` :
+                                ''}
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            document.getElementById('contentArea').innerHTML = html;
+        } catch (error) {
+            console.error('Load jobs error:', error);
+            document.getElementById('contentArea').innerHTML = '<p style="color: white; text-align: center;">❌ Error loading jobs. Check console.</p>';
+        }
+    }
+
+    // Show create job form
+    function showCreateJobForm() {
+        document.getElementById('contentArea').innerHTML = `
+            <h2 style="color: white;">📝 Post a New Job</h2>
+            <div class="form-box" style="max-width: 600px; margin: 0 auto;">
+                <form id="createJobForm">
+                    <div class="form-group">
+                        <label for="jobTitle">Job Title *</label>
+                        <input type="text" id="jobTitle" placeholder="e.g. Senior Java Developer" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="jobDescription">Job Description</label>
+                        <textarea id="jobDescription" rows="4" placeholder="Describe the role, requirements, benefits..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="jobLocation">Location</label>
+                        <input type="text" id="jobLocation" placeholder="e.g. New York, Remote">
+                    </div>
+                    <div class="form-group">
+                        <label for="jobSalary">Salary (USD) *</label>
+                        <input type="number" id="jobSalary" step="1000" placeholder="e.g. 80000" required>
+                    </div>
+                    <button type="submit">Post Job</button>
+                </form>
+                <div id="jobMessage" class="message hidden"></div>
+            </div>
+        `;
+
+        document.getElementById('createJobForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const jobData = {
+                title: document.getElementById('jobTitle').value,
+                description: document.getElementById('jobDescription').value,
+                location: document.getElementById('jobLocation').value,
+                salary: parseFloat(document.getElementById('jobSalary').value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/jobs`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(jobData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showJobMessage('✅ Job posted successfully!', true);
+                    document.getElementById('createJobForm').reset();
+                    setTimeout(() => loadMyJobs(), 2000);
+                } else {
+                    showJobMessage('❌ ' + (data.error || 'Failed to post job'), false);
+                }
+            } catch (error) {
+                console.error('Create job error:', error);
+                showJobMessage('❌ Error connecting to server', false);
+            }
+        });
+    }
+
+    function showJobMessage(message, isSuccess) {
+        const element = document.getElementById('jobMessage');
+        if (element) {
+            element.textContent = message;
+            element.className = `message ${isSuccess ? 'success' : 'error'}`;
+            element.classList.remove('hidden');
+        }
+    }
+
+    // Load my jobs (for recruiter)
+    async function loadMyJobs() {
+        showLoading('contentArea');
+        try {
+            const response = await fetch(`${API_BASE}/jobs/my`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            const jobs = await response.json();
+            console.log('My jobs loaded:', jobs);
+
+            let html = '<h2 style="color: white;">📋 My Posted Jobs</h2>';
+            if (jobs.length === 0) {
+                html += '<p style="color: white; text-align: center;">You haven\'t posted any jobs yet. Click "Post New Job" to get started!</p>';
+            } else {
+                html += '<div style="display: grid; gap: 1rem;">';
+                jobs.forEach(job => {
+                    html += `
+                        <div class="job-card">
+                            <h3>${job.title}</h3>
+                            <p><strong>📍 Location:</strong> ${job.location || 'Not specified'}</p>
+                            <p><strong>💰 Salary:</strong> $${job.salary || 'Not specified'}</p>
+                            <p><strong>📝 Description:</strong> ${job.description || 'No description'}</p>
+                            <button onclick="viewApplications(${job.id})">👥 View Applications</button>
+                            <button onclick="deleteJob(${job.id})" style="background: #dc3545;">🗑️ Delete</button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            document.getElementById('contentArea').innerHTML = html;
+        } catch (error) {
+            console.error('Load my jobs error:', error);
+            document.getElementById('contentArea').innerHTML = '<p style="color: white; text-align: center;">❌ Error loading jobs</p>';
+        }
+    }
+
+    // Save job (for candidate)
+    async function saveJob(jobId) {
+        try {
+            const response = await fetch(`${API_BASE}/saved/${jobId}`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            const result = await response.text();
+
+            if (response.ok) {
+                alert('✅ Job saved successfully!');
+            } else {
+                alert('❌ ' + result);
+            }
+        } catch (error) {
+            console.error('Save job error:', error);
+            alert('❌ Error saving job');
+        }
+    }
+
+    // Load saved jobs (for candidate)
+    async function loadSavedJobs() {
+        showLoading('contentArea');
+        try {
+            const response = await fetch(`${API_BASE}/saved`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            const jobs = await response.json();
+            console.log('Saved jobs loaded:', jobs);
+
+            let html = '<h2 style="color: white;">⭐ Saved Jobs</h2>';
+            if (jobs.length === 0) {
+                html += '<p style="color: white; text-align: center;">No saved jobs. Browse jobs and click "Save Job" to add them here!</p>';
+            } else {
+                html += '<div style="display: grid; gap: 1rem;">';
+                jobs.forEach(job => {
+                    html += `
+                        <div class="job-card">
+                            <h3>${job.title}</h3>
+                            <p><strong>📍 Location:</strong> ${job.location || 'Not specified'}</p>
+                            <p><strong>💰 Salary:</strong> $${job.salary || 'Not specified'}</p>
+                            <button onclick="unsaveJob(${job.id})" style="background: #dc3545;">❌ Remove</button>
+                            <button onclick="showApplyForm(${job.id})" style="background: #28a745;">📤 Apply Now</button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            document.getElementById('contentArea').innerHTML = html;
+        } catch (error) {
+            console.error('Load saved jobs error:', error);
+            document.getElementById('contentArea').innerHTML = '<p style="color: white; text-align: center;">❌ Error loading saved jobs</p>';
+        }
+    }
+
+    // Unsave job
+    async function unsaveJob(jobId) {
+        try {
+            const response = await fetch(`${API_BASE}/saved/${jobId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (response.ok) {
+                alert('✅ Job removed from saved list');
+                loadSavedJobs();
+            } else {
+                const result = await response.text();
+                alert('❌ ' + result);
+            }
+        } catch (error) {
+            console.error('Unsave job error:', error);
+            alert('❌ Error removing job');
+        }
+    }
+
+    // Check for existing session on load
+    window.onload = function() {
+        const savedToken = sessionStorage.getItem('token');
+        const savedUser = sessionStorage.getItem('user');
+
+        if (savedToken && savedUser) {
+            token = savedToken;
+            currentUser = JSON.parse(savedUser);
+
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+
+            document.getElementById('userInfo').innerHTML = `
+                <strong>Welcome back, ${currentUser.name}!</strong><br>
+                Role: ${currentUser.role.replace('ROLE_', '')}<br>
+                Email: ${currentUser.email}
+            `;
+
+            setupNavigation();
+        }
+    };
+
+    // Show apply form
+    function showApplyForm(jobId) {
+        document.getElementById('contentArea').innerHTML = `
+            <h2 style="color: white;">📤 Apply for Job</h2>
+            <div class="form-box" style="max-width: 600px; margin: 0 auto;">
+                <form id="applyForm">
+                    <div class="form-group">
+                        <label for="resume">Upload Resume (PDF/DOC/DOCX only, max 5MB)</label>
+                        <input type="file" id="resume" accept=".pdf,.doc,.docx" required>
+                        <small style="color: #666;">Accepted formats: PDF, DOC, DOCX</small>
+                    </div>
+                    <button type="submit">Submit Application</button>
+                </form>
+                <div id="applyMessage" class="message hidden"></div>
+            </div>
+        `;
+
+        document.getElementById('applyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            const resumeFile = document.getElementById('resume').files[0];
+            formData.append('resume', resumeFile);
+
+            try {
+                const response = await fetch(`${API_BASE}/applications/apply/${jobId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showApplyMessage('✅ Application submitted successfully!', true);
+                    setTimeout(() => loadMyApplications(), 2000);
+                } else {
+                    showApplyMessage('❌ ' + (data.error || 'Failed to submit application'), false);
+                }
+            } catch (error) {
+                console.error('Apply error:', error);
+                showApplyMessage('❌ Error connecting to server', false);
+            }
+        });
+    }
+
+    function showApplyMessage(message, isSuccess) {
+        const element = document.getElementById('applyMessage');
+        if (element) {
+            element.textContent = message;
+            element.className = `message ${isSuccess ? 'success' : 'error'}`;
+            element.classList.remove('hidden');
+        }
+    }
+
+    // Load my applications (for candidate)
+    async function loadMyApplications() {
+        showLoading('contentArea');
+        try {
+            const response = await fetch(`${API_BASE}/applications/my`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            const applications = await response.json();
+            console.log('Applications loaded:', applications);
+
+            let html = '<h2 style="color: white;">📄 My Applications</h2>';
+            if (applications.length === 0) {
+                html += '<p style="color: white; text-align: center;">You haven\'t applied to any jobs yet. Browse jobs and click "Apply Now" to get started!</p>';
+            } else {
+                html += '<div style="display: grid; gap: 1rem;">';
+                applications.forEach(app => {
+                    html += `
+                        <div class="job-card">
+                            <h3>${app.jobTitle}</h3>
+                            <p><strong>Status:</strong> <span style="color: ${getStatusColor(app.status)};">${app.status}</span></p>
+                            <p><strong>Applied:</strong> ${new Date(app.appliedAt).toLocaleDateString()}</p>
+                            <p><strong>Resume:</strong> ${app.resumeUrl}</p>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            document.getElementById('contentArea').innerHTML = html;
+        } catch (error) {
+            console.error('Load applications error:', error);
+            document.getElementById('contentArea').innerHTML = '<p style="color: white; text-align: center;">❌ Error loading applications</p>';
+        }
+    }
+
+    function getStatusColor(status) {
+        switch(status) {
+            case 'PENDING': return '#ffc107';
+            case 'REVIEWED': return '#17a2b8';
+            case 'SHORTLISTED': return '#28a745';
+            case 'REJECTED': return '#dc3545';
+            default: return '#666';
+        }
+    }
+
+    // View applications for a job (for recruiter)
+    async function viewApplications(jobId) {
+        showLoading('contentArea');
+        try {
+            const response = await fetch(`${API_BASE}/applications/job/${jobId}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            const applications = await response.json();
+            console.log('Job applications loaded:', applications);
+
+            let html = '<h2 style="color: white;">👥 Applications</h2>';
+            if (applications.length === 0) {
+                html += '<p style="color: white; text-align: center;">No applications yet for this job.</p>';
+            } else {
+                html += '<div style="display: grid; gap: 1rem;">';
+                applications.forEach(app => {
+                    html += `
+                        <div class="job-card">
+                            <h3>${app.candidateName}</h3>
+                            <p><strong>Email:</strong> ${app.candidateEmail}</p>
+                            <p><strong>Status:</strong> <span style="color: ${getStatusColor(app.status)};">${app.status}</span></p>
+                            <p><strong>Applied:</strong> ${new Date(app.appliedAt).toLocaleDateString()}</p>
+                            <p><strong>Resume:</strong> ${app.resumeUrl}</p>
+                            <div class="form-group">
+                                <label for="status-${app.id}">Update Status:</label>
+                                <select id="status-${app.id}" onchange="updateStatus(${app.id})">
+                                    <option value="PENDING" ${app.status === 'PENDING' ? 'selected' : ''}>⏳ Pending</option>
+                                    <option value="REVIEWED" ${app.status === 'REVIEWED' ? 'selected' : ''}>📖 Reviewed</option>
+                                    <option value="SHORTLISTED" ${app.status === 'SHORTLISTED' ? 'selected' : ''}>⭐ Shortlisted</option>
+                                    <option value="REJECTED" ${app.status === 'REJECTED' ? 'selected' : ''}>❌ Rejected</option>
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            document.getElementById('contentArea').innerHTML = html;
+        } catch (error) {
+            console.error('View applications error:', error);
+            document.getElementById('contentArea').innerHTML = '<p style="color: white; text-align: center;">❌ Error loading applications</p>';
+        }
+    }
+
+    // Update application status
+    async function updateStatus(applicationId) {
+        const status = document.getElementById(`status-${applicationId}`).value;
+
+        try {
+            const response = await fetch(`${API_BASE}/applications/${applicationId}/status?status=${status}`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (response.ok) {
+                alert('✅ Status updated successfully');
+            } else {
+                const data = await response.json();
+                alert('❌ ' + (data.error || 'Failed to update status'));
+            }
+        } catch (error) {
+            console.error('Update status error:', error);
+            alert('❌ Error updating status');
+        }
+    }
+
+    // Delete job
+    async function deleteJob(jobId) {
+        if (!confirm('Are you sure you want to delete this job? This action cannot be undone.')) return;
+
+        try {
+            const response = await fetch(`${API_BASE}/jobs/${jobId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (response.ok) {
+                alert('✅ Job deleted successfully');
+                loadMyJobs();
+            } else {
+                const result = await response.text();
+                alert('❌ ' + result);
+            }
+        } catch (error) {
+            console.error('Delete job error:', error);
+            alert('❌ Error deleting job');
+        }
+    }
+</script>
+</body>
+</html>
